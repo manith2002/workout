@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>FitPlan SL — 12 Week Cut</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f0f;
+  --surface: #181818;
+  --surface2: #222222;
+  --border: #2a2a2a;
+  --accent: #c8f550;
+  --accent2: #ff6b35;
+  --text: #f0f0f0;
+  --muted: #888;
+  --red: #ff4444;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* TOP BAR */
+.topbar{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--border);padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--accent)}
+.logo span{color:var(--muted);font-size:13px;font-family:'DM Sans',sans-serif;letter-spacing:0;font-weight:400;margin-left:6px}
+
+/* STATS BANNER */
+.stats-banner{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border)}
+.stat-box{background:var(--surface);padding:14px 8px;text-align:center}
+.stat-box .val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);letter-spacing:1px}
+.stat-box .lbl{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:.5px;text-transform:uppercase}
+
+/* NAV TABS */
+.nav-tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:56px;z-index:99}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{flex-shrink:0;padding:14px 18px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* SECTIONS */
+.section{display:none;padding:16px;animation:fadeIn .2s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION HEADER */
+.sec-header{margin-bottom:20px}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--text)}
+.sec-sub{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5}
+
+/* PHASE SELECTOR */
+.phase-pills{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.phase-pill{padding:7px 16px;border-radius:20px;border:1px solid var(--border);font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s}
+.phase-pill.active{background:var(--accent);color:#000;border-color:var(--accent)}
+
+/* WEEK NAV */
+.week-nav{display:flex;align-items:center;gap:12px;margin-bottom:16px;background:var(--surface);border-radius:12px;padding:12px 16px}
+.wn-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.wn-btn:disabled{opacity:0.3;cursor:not-allowed}
+.wn-btn:not(:disabled):active{background:var(--accent);color:#000;border-color:var(--accent)}
+.wn-info{flex:1;text-align:center}
+.wn-week{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px}
+.wn-phase{font-size:11px;color:var(--muted);margin-top:1px}
+
+/* PROGRESS BAR */
+.prog-wrap{margin-bottom:16px}
+.prog-track{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px}
+
+/* DELOAD BANNER */
+.deload-banner{background:#1a1500;border:1px solid #ffa50044;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13px;color:#ffa500;line-height:1.5}
+.deload-banner strong{display:block;font-size:14px;margin-bottom:3px}
+
+/* WEEK NOTE */
+.week-note{background:var(--surface);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 14px;margin-bottom:12px;font-size:13px;color:var(--muted);line-height:1.5}
+
+/* DAY CARD */
+.day-card{background:var(--surface);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.day-header{padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.day-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.day-dot.rest{background:var(--muted)}
+.day-dot.deload{background:#ffa500}
+.day-name-text{font-weight:600;font-size:14px;flex:1}
+.day-type-text{font-size:12px;color:var(--muted)}
+.day-chevron{font-size:16px;color:var(--muted);transition:transform .25s;flex-shrink:0}
+.day-card.open .day-chevron{transform:rotate(180deg)}
+.day-body{display:none;padding:0 14px 12px}
+.day-card.open .day-body{display:block}
+.ex-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;align-items:start}
+.ex-row:last-child{border-bottom:none}
+.ex-name{color:var(--text);line-height:1.4}
+.ex-note-small{font-size:11px;color:var(--muted);margin-top:1px}
+.ex-sets{color:var(--accent);font-weight:600;text-align:right;white-space:nowrap;font-size:13px}
+
+/* PHASE OVERVIEW CARDS */
+.phase-overview{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+.po-card{background:var(--surface);border-radius:10px;padding:12px;text-align:center}
+.po-val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);letter-spacing:1px}
+.po-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/* MEAL CARDS */
+.meal-card{background:var(--surface);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.meal-card-header{padding:14px 16px;display:flex;align-items:center;gap:12px}
+.meal-num-badge{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:18px;flex-shrink:0}
+.meal-info{flex:1}
+.meal-card-name{font-weight:600;font-size:15px}
+.meal-card-time{font-size:12px;color:var(--muted);margin-top:2px}
+.meal-kcal-badge{font-size:13px;font-weight:600;color:var(--accent)}
+.meal-card-body{padding:0 16px 14px}
+.meal-item{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;gap:8px}
+.meal-item:last-of-type{border-bottom:none}
+.meal-item-name{color:var(--text);flex:1;line-height:1.4}
+.meal-item-qty{color:var(--muted);text-align:right;font-size:12px;white-space:nowrap}
+.macro-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.mpill{background:var(--surface2);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--muted)}
+.mpill span{color:var(--accent);font-weight:600}
+.alt-box{background:#0d1a00;border:1px solid #c8f55033;border-radius:8px;padding:10px 12px;margin-top:10px}
+.alt-box-title{font-size:11px;color:var(--accent);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.alt-box-text{font-size:12px;color:#8aab40;line-height:1.5}
+
+/* DAILY SUMMARY TOTALS */
+.totals-card{background:var(--surface);border-radius:12px;padding:14px;margin-bottom:16px}
+.totals-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.totals-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.total-item .tv{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent)}
+.total-item .tl{font-size:10px;color:var(--muted)}
+
+/* RULES SECTION */
+.rule-card{background:var(--surface);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.rule-card-title{font-weight:600;font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.rule-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;gap:8px}
+.rule-item:last-child{border-bottom:none}
+.rule-item-label{color:var(--text);flex:1}
+.rule-item-val{color:var(--accent);font-weight:600;font-size:12px;text-align:right;white-space:nowrap}
+.avoid-item{padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;color:#ff6b35}
+.avoid-item:last-child{border-bottom:none}
+.avoid-item::before{content:"✕  ";font-size:11px}
+
+/* PROGRESS SECTION */
+.progress-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.progress-metric{background:var(--surface);border-radius:12px;padding:14px}
+.pm-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.pm-value{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--accent)}
+.pm-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.milestone-card{background:var(--surface);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.milestone-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}
+.milestone-row:last-child{border-bottom:none}
+.m-week{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--accent);width:28px;flex-shrink:0}
+.m-text{font-size:13px;color:var(--text);flex:1}
+.m-check{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s}
+.m-check.done{background:var(--accent);border-color:var(--accent)}
+.m-check.done::after{content:"✓";font-size:12px;color:#000;font-weight:700}
+
+/* WATER TRACKER */
+.water-card{background:var(--surface);border-radius:12px;padding:16px;margin-bottom:12px}
+.water-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.water-cups{display:flex;gap:8px;flex-wrap:wrap}
+.water-cup{width:36px;height:36px;border-radius:8px;border:1.5px solid var(--border);cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;font-size:16px}
+.water-cup.filled{background:var(--accent);border-color:var(--accent)}
+.water-label{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* ACCENT LINE */
+.accent-line{height:2px;background:var(--accent);border-radius:1px;margin-bottom:16px}
+
+/* TAG BADGE */
+.tag{display:inline-block;font-size:10px;padding:3px 8px;border-radius:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-left:6px}
+.tag-green{background:#c8f55022;color:var(--accent)}
+.tag-orange{background:#ff6b3522;color:var(--accent2)}
+.tag-deload{background:#ffa50022;color:#ffa500}
+
+/* BOTTOM PADDING */
+.bottom-pad{height:32px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">FITPLAN <span>SL</span></div>
+  <div style="font-size:12px;color:var(--muted)">73kg · 5'10 · CUT</div>
+</div>
+
+<div class="stats-banner">
+  <div class="stat-box"><div class="val">12</div><div class="lbl">Weeks</div></div>
+  <div class="stat-box"><div class="val">1950</div><div class="lbl">Kcal/day</div></div>
+  <div class="stat-box"><div class="val">146g</div><div class="lbl">Protein</div></div>
+  <div class="stat-box"><div class="val">~6kg</div><div class="lbl">Fat loss</div></div>
+</div>
+
+<div class="nav-tabs" id="navTabs">
+  <div class="nav-tab active" onclick="showSection('workout',this)">Workout</div>
+  <div class="nav-tab" onclick="showSection('meals',this)">Meals</div>
+  <div class="nav-tab" onclick="showSection('rules',this)">Rules</div>
+  <div class="nav-tab" onclick="showSection('tracker',this)">Tracker</div>
+</div>
+
+<!-- ============ WORKOUT SECTION ============ -->
+<div class="section active" id="s-workout">
+  <div class="sec-header" style="margin-top:8px">
+    <div class="sec-title">Training Schedule</div>
+    <div class="sec-sub">Push · Pull · Legs · Progressive overload</div>
+  </div>
+
+  <div class="phase-pills">
+    <div class="phase-pill active" onclick="setPhase(1,this)">Phase 1 — Wks 1–4</div>
+    <div class="phase-pill" onclick="setPhase(2,this)">Phase 2 — Wks 5–8</div>
+    <div class="phase-pill" onclick="setPhase(3,this)">Phase 3 — Wks 9–12</div>
+  </div>
+
+  <div class="phase-overview" id="phaseOverview"></div>
+
+  <div class="prog-wrap">
+    <div class="prog-label"><span id="progText">Week 1 of 12</span><span id="progPct">8%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:8%"></div></div>
+  </div>
+
+  <div class="week-nav">
+    <button class="wn-btn" id="btnPrev" onclick="prevWeek()">&#8592;</button>
+    <div class="wn-info">
+      <div class="wn-week" id="wnWeek">Week 1</div>
+      <div class="wn-phase" id="wnPhase">Phase 1 — Foundation</div>
+    </div>
+    <button class="wn-btn" id="btnNext" onclick="nextWeek()">&#8594;</button>
+  </div>
+
+  <div id="weekContent"></div>
+  <div class="bottom-pad"></div>
+</div>
+
+<!-- ============ MEALS SECTION ============ -->
+<div class="section" id="s-meals">
+  <div class="sec-header" style="margin-top:8px">
+    <div class="sec-title">Daily Meal Plan</div>
+    <div class="sec-sub">4 meals · Chicken, eggs & soya · Sri Lanka foods</div>
+  </div>
+
+  <div class="totals-card">
+    <div class="totals-title">Daily targets</div>
+    <div class="totals-grid">
+      <div class="total-item"><div class="tv">1950</div><div class="tl">Calories</div></div>
+      <div class="total-item"><div class="tv">148g</div><div class="tl">Protein</div></div>
+      <div class="total-item"><div class="tv">185g</div><div class="tl">Carbs</div></div>
+      <div class="total-item"><div class="tv">52g</div><div class="tl">Fat</div></div>
+    </div>
+  </div>
+
+  <!-- Meal 1 -->
+  <div class="meal-card">
+    <div class="meal-card-header">
+      <div class="meal-num-badge" style="background:#c8f55022;color:var(--accent)">1</div>
+      <div class="meal-info">
+        <div class="meal-card-name">Breakfast</div>
+        <div class="meal-card-time">6:30 – 7:00 am · Before gym</div>
+      </div>
+      <div class="meal-kcal-badge">~500 kcal</div>
+    </div>
+    <div class="meal-card-body">
+      <div class="meal-item"><span class="meal-item-name">Whole eggs — scrambled or boiled</span><span class="meal-item-qty">4 eggs</span></div>
+      <div class="meal-item"><span class="meal-item-name">Rolled oats cooked in water</span><span class="meal-item-qty">60g dry</span></div>
+      <div class="meal-item"><span class="meal-item-name">Banana — pre-gym carb</span><span class="meal-item-qty">1 medium</span></div>
+      <div class="meal-item"><span class="meal-item-name">Plain black tea / water</span><span class="meal-item-qty">no sugar</span></div>
+      <div class="macro-row">
+        <div class="mpill">Protein <span>30g</span></div>
+        <div class="mpill">Carbs <span>65g</span></div>
+        <div class="mpill">Fat <span>16g</span></div>
+      </div>
+      <div class="alt-box">
+        <div class="alt-box-title">Soya swap</div>
+        <div class="alt-box-text">Replace 2 eggs with 100g firm tofu scramble + extra oats on busy mornings</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meal 2 -->
+  <div class="meal-card">
+    <div class="meal-card-header">
+      <div class="meal-num-badge" style="background:#c8f55022;color:var(--accent)">2</div>
+      <div class="meal-info">
+        <div class="meal-card-name">Big Lunch</div>
+        <div class="meal-card-time">12:30 – 1:00 pm · At work</div>
+      </div>
+      <div class="meal-kcal-badge">~650 kcal</div>
+    </div>
+    <div class="meal-card-body">
+      <div class="meal-item"><span class="meal-item-name">Chicken breast — grilled / tomato curry</span><span class="meal-item-qty">180g cooked</span></div>
+      <div class="meal-item"><span class="meal-item-name">Red rice (samba/kekulu)</span><span class="meal-item-qty">150g cooked</span></div>
+      <div class="meal-item"><span class="meal-item-name">Dhal (masoor parippu)</span><span class="meal-item-qty">1 cup cooked</span></div>
+      <div class="meal-item"><span class="meal-item-name">Salad — cucumber, tomato, onion, lemon</span><span class="meal-item-qty">big portion</span></div>
+      <div class="macro-row">
+        <div class="mpill">Protein <span>55g</span></div>
+        <div class="mpill">Carbs <span>75g</span></div>
+        <div class="mpill">Fat <span>10g</span></div>
+      </div>
+      <div class="alt-box">
+        <div class="alt-box-title">Soya option 2–3× per week</div>
+        <div class="alt-box-text">Replace chicken with 200g soya chunks curry (soaked 30 min, cooked in tomato + spice base). Same rice and dhal.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meal 3 -->
+  <div class="meal-card">
+    <div class="meal-card-header">
+      <div class="meal-num-badge" style="background:#ff6b3522;color:var(--accent2)">3</div>
+      <div class="meal-info">
+        <div class="meal-card-name">Afternoon Snack</div>
+        <div class="meal-card-time">4:30 – 5:00 pm · After work</div>
+      </div>
+      <div class="meal-kcal-badge">~250 kcal</div>
+    </div>
+    <div class="meal-card-body">
+      <div class="meal-item"><span class="meal-item-name">Plain low-fat curd — unsweetened</span><span class="meal-item-qty">200g</span></div>
+      <div class="meal-item"><span class="meal-item-name">Papaya or banana</span><span class="meal-item-qty">1 cup / 1 fruit</span></div>
+      <div class="meal-item"><span class="meal-item-name">Hard-boiled egg (if hungry)</span><span class="meal-item-qty">1 egg optional</span></div>
+      <div class="macro-row">
+        <div class="mpill">Protein <span>18g</span></div>
+        <div class="mpill">Carbs <span>28g</span></div>
+        <div class="mpill">Fat <span>6g</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meal 4 -->
+  <div class="meal-card">
+    <div class="meal-card-header">
+      <div class="meal-num-badge" style="background:#c8f55022;color:var(--accent)">4</div>
+      <div class="meal-info">
+        <div class="meal-card-name">Dinner</div>
+        <div class="meal-card-time">7:30 – 8:00 pm · Low carb</div>
+      </div>
+      <div class="meal-kcal-badge">~500 kcal</div>
+    </div>
+    <div class="meal-card-body">
+      <div class="meal-item"><span class="meal-item-name">Chicken breast — grilled / baked</span><span class="meal-item-qty">200g cooked</span></div>
+      <div class="meal-item"><span class="meal-item-name">Eggs — scrambled or fried</span><span class="meal-item-qty">2 eggs</span></div>
+      <div class="meal-item"><span class="meal-item-name">Green veg — beans, spinach, gotukola</span><span class="meal-item-qty">large portion</span></div>
+      <div class="meal-item"><span class="meal-item-name">Small red rice (optional)</span><span class="meal-item-qty">75g cooked</span></div>
+      <div class="macro-row">
+        <div class="mpill">Protein <span>55g</span></div>
+        <div class="mpill">Carbs <span>20g</span></div>
+        <div class="mpill">Fat <span>18g</span></div>
+      </div>
+      <div class="alt-box">
+        <div class="alt-box-title">Soya option</div>
+        <div class="alt-box-text">Replace chicken with soya chunks stir-fried with vegetables. Keep 2 eggs in the meal.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Water reminder -->
+  <div style="background:#0a1500;border:1px solid var(--accent)33;border-radius:12px;padding:14px 16px;margin-bottom:12px">
+    <div style="font-size:12px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Water — 3.5–4L daily</div>
+    <div style="font-size:13px;color:#8aab40;line-height:1.6">Sri Lanka heat = fast dehydration. Keep a 1L bottle at your desk and refill 3× through the day. Dehydration stalls fat loss and kills gym performance.</div>
+  </div>
+
+  <div class="bottom-pad"></div>
+</div>
+
+<!-- ============ RULES SECTION ============ -->
+<div class="section" id="s-rules">
+  <div class="sec-header" style="margin-top:8px">
+    <div class="sec-title">The Rules</div>
+    <div class="sec-sub">Non-negotiables for your 12-week cut</div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-card-title">5 non-negotiables</div>
+    <div class="rule-item"><span class="rule-item-label">Calorie deficit daily</span><span class="rule-item-val">~1,950 kcal</span></div>
+    <div class="rule-item"><span class="rule-item-label">Protein per kg bodyweight</span><span class="rule-item-val">2g/kg = 146g</span></div>
+    <div class="rule-item"><span class="rule-item-label">Progressive overload — add weight weekly</span><span class="rule-item-val">+2.5kg/week</span></div>
+    <div class="rule-item"><span class="rule-item-label">Sleep every night</span><span class="rule-item-val">7–8 hours</span></div>
+    <div class="rule-item"><span class="rule-item-label">Cardio per week</span><span class="rule-item-val">3–4× / 20–40 min</span></div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-card-title">Sri Lanka tips</div>
+    <div class="rule-item"><span class="rule-item-label">Train early — beat the heat</span><span class="rule-item-val">6–8 am</span></div>
+    <div class="rule-item"><span class="rule-item-label">Replace coconut milk with tomato base</span><span class="rule-item-val">saves ~200 kcal</span></div>
+    <div class="rule-item"><span class="rule-item-label">Use red rice over white</span><span class="rule-item-val">higher fibre</span></div>
+    <div class="rule-item"><span class="rule-item-label">Plain curd = cheap high protein snack</span><span class="rule-item-val">200g = 14g protein</span></div>
+    <div class="rule-item"><span class="rule-item-label">Soya chunks = cheap protein</span><span class="rule-item-val">100g dry = 52g protein</span></div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-card-title" style="color:var(--accent2)">Avoid these</div>
+    <div class="avoid-item">Coconut milk daily — high saturated fat</div>
+    <div class="avoid-item">Sweetened / flavoured curd — hidden sugar</div>
+    <div class="avoid-item">Sugary drinks, Milo with sugar, fruit juice</div>
+    <div class="avoid-item">Pol roti / white bread as daily base</div>
+    <div class="avoid-item">Short eats and kottu as regular meals</div>
+    <div class="avoid-item">Rice at every single meal</div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-card-title">What to track</div>
+    <div class="rule-item"><span class="rule-item-label">Bodyweight — weekly, morning</span><span class="rule-item-val">aim −0.5kg/week</span></div>
+    <div class="rule-item"><span class="rule-item-label">Waist measurement</span><span class="rule-item-val">every 2 weeks</span></div>
+    <div class="rule-item"><span class="rule-item-label">Gym lifts — keep a logbook</span><span class="rule-item-val">must keep going up</span></div>
+    <div class="rule-item"><span class="rule-item-label">Progress photos</span><span class="rule-item-val">weeks 1, 4, 8, 12</span></div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-card-title">Phase overview</div>
+    <div class="rule-item"><span class="rule-item-label">Phase 1 (weeks 1–4)</span><span class="rule-item-val">Foundation — 3×12</span></div>
+    <div class="rule-item"><span class="rule-item-label">Deload week 4</span><span class="rule-item-val">60% weight, 2 sets</span></div>
+    <div class="rule-item"><span class="rule-item-label">Phase 2 (weeks 5–8)</span><span class="rule-item-val">Hypertrophy — 4×10</span></div>
+    <div class="rule-item"><span class="rule-item-label">Deload week 8</span><span class="rule-item-val">60% weight, 2 sets</span></div>
+    <div class="rule-item"><span class="rule-item-label">Phase 3 (weeks 9–12)</span><span class="rule-item-val">Strength — 4–5×6</span></div>
+  </div>
+
+  <div class="bottom-pad"></div>
+</div>
+
+<!-- ============ TRACKER SECTION ============ -->
+<div class="section" id="s-tracker">
+  <div class="sec-header" style="margin-top:8px">
+    <div class="sec-title">Progress Tracker</div>
+    <div class="sec-sub">Log your weekly progress and milestones</div>
+  </div>
+
+  <div class="progress-grid">
+    <div class="progress-metric">
+      <div class="pm-label">Start weight</div>
+      <div class="pm-value">73 kg</div>
+      <div class="pm-sub">Your baseline</div>
+    </div>
+    <div class="progress-metric">
+      <div class="pm-label">Goal weight</div>
+      <div class="pm-value">~67 kg</div>
+      <div class="pm-sub">~12 weeks</div>
+    </div>
+    <div class="progress-metric">
+      <div class="pm-label">Weekly loss target</div>
+      <div class="pm-value">0.5 kg</div>
+      <div class="pm-sub">Safe & sustainable</div>
+    </div>
+    <div class="progress-metric">
+      <div class="pm-label">Body fat estimate</div>
+      <div class="pm-value">~15%</div>
+      <div class="pm-sub">Goal: ~10–11%</div>
+    </div>
+  </div>
+
+  <div class="water-card">
+    <div class="water-title">Today's water intake (tap to track)</div>
+    <div class="water-cups" id="waterCups"></div>
+    <div class="water-label" id="waterLabel">0 / 8 glasses = 0L</div>
+  </div>
+
+  <div class="milestone-card">
+    <div style="font-size:13px;font-weight:600;margin-bottom:4px">Week milestones</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Tap the circle when you complete each week</div>
+    <div class="milestone-row"><span class="m-week">W1</span><span class="m-text">Started the plan — form focus</span><div class="m-check" id="mc1" onclick="toggleMilestone(1)"></div></div>
+    <div class="milestone-row"><span class="m-week">W2</span><span class="m-text">+2.5kg on all lifts</span><div class="m-check" id="mc2" onclick="toggleMilestone(2)"></div></div>
+    <div class="milestone-row"><span class="m-week">W3</span><span class="m-text">+2.5kg again — feeling it</span><div class="m-check" id="mc3" onclick="toggleMilestone(3)"></div></div>
+    <div class="milestone-row"><span class="m-week">W4</span><span class="m-text">Deload complete — Phase 1 done!</span><div class="m-check" id="mc4" onclick="toggleMilestone(4)"></div></div>
+    <div class="milestone-row"><span class="m-week">W5</span><span class="m-text">Phase 2 — added 1 set to all lifts</span><div class="m-check" id="mc5" onclick="toggleMilestone(5)"></div></div>
+    <div class="milestone-row"><span class="m-week">W6</span><span class="m-text">Visibly leaner — stay the course</span><div class="m-check" id="mc6" onclick="toggleMilestone(6)"></div></div>
+    <div class="milestone-row"><span class="m-week">W7</span><span class="m-text">Dropped to 8 reps — going heavy</span><div class="m-check" id="mc7" onclick="toggleMilestone(7)"></div></div>
+    <div class="milestone-row"><span class="m-week">W8</span><span class="m-text">Deload — Phase 2 done! Take photos.</span><div class="m-check" id="mc8" onclick="toggleMilestone(8)"></div></div>
+    <div class="milestone-row"><span class="m-week">W9</span><span class="m-text">Phase 3 — deadlifts introduced</span><div class="m-check" id="mc9" onclick="toggleMilestone(9)"></div></div>
+    <div class="milestone-row"><span class="m-week">W10</span><span class="m-text">Near-failure training — RPE 8–9</span><div class="m-check" id="mc10" onclick="toggleMilestone(10)"></div></div>
+    <div class="milestone-row"><span class="m-week">W11</span><span class="m-text">Personal record attempts — go for it</span><div class="m-check" id="mc11" onclick="toggleMilestone(11)"></div></div>
+    <div class="milestone-row"><span class="m-week">W12</span><span class="m-text">DONE — take final photos. You made it!</span><div class="m-check" id="mc12" onclick="toggleMilestone(12)"></div></div>
+  </div>
+
+  <div class="bottom-pad"></div>
+</div>
+
+<script>
+// ===== WORKOUT DATA =====
+const phases = [
+  {label:"Phase 1 — Foundation",weeks:[1,2,3,4],stats:[{v:"3–4",l:"Sets/exercise"},{v:"10–12",l:"Reps/set"},{v:"60s",l:"Rest time"},{v:"+2.5kg",l:"Weekly add"}]},
+  {label:"Phase 2 — Hypertrophy",weeks:[5,6,7,8],stats:[{v:"4",l:"Sets/exercise"},{v:"8–10",l:"Reps/set"},{v:"90s",l:"Rest time"},{v:"+2.5–5kg",l:"Weekly add"}]},
+  {label:"Phase 3 — Strength",weeks:[9,10,11,12],stats:[{v:"4–5",l:"Sets/exercise"},{v:"6–8",l:"Reps/set"},{v:"120s",l:"Rest time"},{v:"+2.5kg",l:"Where possible"}]}
+];
+
+const W = {
+1:{note:"Start light, learn movements perfectly. Form over everything.",days:[
+  {n:"Monday",t:"Push — chest, shoulders, triceps",ex:[{n:"Flat dumbbell press",s:"3 × 12",nt:"Moderate weight"},{n:"Incline dumbbell press",s:"3 × 12",nt:""},{n:"Overhead dumbbell press",s:"3 × 12",nt:""},{n:"Lateral raises",s:"3 × 15",nt:"Light, focus form"},{n:"Tricep pushdown",s:"3 × 12",nt:""},{n:"Cardio — bike/treadmill",s:"20 min",nt:"Moderate pace"}]},
+  {n:"Tuesday",t:"Pull — back, biceps",ex:[{n:"Lat pulldown",s:"3 × 12",nt:""},{n:"Dumbbell row",s:"3 × 12 each",nt:""},{n:"Seated cable row",s:"3 × 12",nt:""},{n:"Face pulls",s:"3 × 15",nt:"Rear delt health"},{n:"Dumbbell curl",s:"3 × 12",nt:""},{n:"Cardio",s:"20 min",nt:""}]},
+  {n:"Wednesday",t:"Rest / active recovery",rest:true,ex:[{n:"30 min light walk",s:"—",nt:""},{n:"Stretching / mobility",s:"10 min",nt:""}]},
+  {n:"Thursday",t:"Legs + core",ex:[{n:"Barbell squat",s:"3 × 12",nt:"Learn depth and brace"},{n:"Romanian deadlift",s:"3 × 12",nt:""},{n:"Leg press",s:"3 × 12",nt:""},{n:"Leg curl",s:"3 × 12",nt:""},{n:"Plank",s:"3 × 30s",nt:""},{n:"Hanging knee raises",s:"3 × 12",nt:""}]},
+  {n:"Friday",t:"Push variation",ex:[{n:"Cable chest fly",s:"3 × 15",nt:""},{n:"Arnold press",s:"3 × 12",nt:""},{n:"Rear delt fly",s:"3 × 15",nt:""},{n:"Skull crushers",s:"3 × 12",nt:""},{n:"HIIT cardio",s:"20 min",nt:"10s sprint / 20s walk"}]},
+  {n:"Saturday",t:"Pull variation + cardio (optional 5th day)",ex:[{n:"Pull-ups / assisted",s:"3 × max",nt:""},{n:"Single-arm row",s:"3 × 12 each",nt:""},{n:"Hammer curl",s:"3 × 12",nt:""},{n:"Steady-state cardio",s:"30 min",nt:"Low intensity"}]},
+  {n:"Sunday",t:"Full rest",rest:true,ex:[{n:"Sleep 8 hrs, eat on plan",s:"—",nt:"Recovery is training"}]}
+]},
+2:{note:"Add 2.5kg to all main lifts vs Week 1. If form breaks, keep same weight.",days:[
+  {n:"Monday",t:"Push",ex:[{n:"Flat dumbbell press",s:"3 × 12",nt:"+2.5kg vs week 1"},{n:"Incline press",s:"3 × 12",nt:"+2.5kg"},{n:"Overhead press",s:"3 × 12",nt:"+2.5kg"},{n:"Lateral raises",s:"3 × 15",nt:""},{n:"Tricep pushdown",s:"3 × 12",nt:""},{n:"Cardio",s:"20 min",nt:""}]},
+  {n:"Tuesday",t:"Pull",ex:[{n:"Lat pulldown",s:"3 × 12",nt:"+2.5kg"},{n:"Dumbbell row",s:"3 × 12",nt:"+2.5kg"},{n:"Cable row",s:"3 × 12",nt:"+2.5kg"},{n:"Face pulls",s:"3 × 15",nt:""},{n:"Dumbbell curl",s:"3 × 12",nt:"+2.5kg"},{n:"Cardio",s:"20 min",nt:""}]},
+  {n:"Wednesday",t:"Rest",rest:true,ex:[{n:"Walk + stretch",s:"30 min",nt:""}]},
+  {n:"Thursday",t:"Legs + core",ex:[{n:"Squat",s:"3 × 12",nt:"+2.5kg"},{n:"RDL",s:"3 × 12",nt:"+2.5kg"},{n:"Leg press",s:"3 × 12",nt:"+5kg"},{n:"Leg curl",s:"3 × 12",nt:""},{n:"Plank",s:"3 × 35s",nt:"+5s vs week 1"},{n:"Knee raises",s:"3 × 12",nt:""}]},
+  {n:"Friday",t:"Push variation",ex:[{n:"Cable fly",s:"3 × 15",nt:""},{n:"Arnold press",s:"3 × 12",nt:"+2.5kg"},{n:"Rear delt fly",s:"3 × 15",nt:""},{n:"Skull crushers",s:"3 × 12",nt:"+2.5kg"},{n:"HIIT",s:"20 min",nt:""}]},
+  {n:"Saturday",t:"Pull + cardio",ex:[{n:"Pull-ups",s:"3 × max",nt:"Try 1 more rep"},{n:"Single-arm row",s:"3 × 12",nt:"+2.5kg"},{n:"Hammer curl",s:"3 × 12",nt:""},{n:"Cardio",s:"30 min",nt:""}]},
+  {n:"Sunday",t:"Full rest",rest:true,ex:[{n:"Rest",s:"—",nt:""}]}
+]},
+3:{note:"Another +2.5kg. Last 2 reps should feel challenging.",days:[
+  {n:"Monday",t:"Push",ex:[{n:"Flat dumbbell press",s:"3 × 10",nt:"+2.5kg, drop 2 reps"},{n:"Incline press",s:"3 × 10",nt:"+2.5kg"},{n:"Overhead press",s:"3 × 10",nt:"+2.5kg"},{n:"Lateral raises",s:"3 × 15",nt:""},{n:"Tricep pushdown",s:"3 × 12",nt:""},{n:"Cardio",s:"20 min",nt:""}]},
+  {n:"Tuesday",t:"Pull",ex:[{n:"Lat pulldown",s:"3 × 10",nt:"+2.5kg"},{n:"Barbell row",s:"3 × 10",nt:"Swap to barbell now"},{n:"Cable row",s:"3 × 10",nt:"+2.5kg"},{n:"Face pulls",s:"3 × 15",nt:""},{n:"Barbell curl",s:"3 × 10",nt:""},{n:"Cardio",s:"20 min",nt:""}]},
+  {n:"Wednesday",t:"Rest",rest:true,ex:[{n:"Walk + stretch",s:"—",nt:""}]},
+  {n:"Thursday",t:"Legs + core",ex:[{n:"Squat",s:"3 × 10",nt:"+2.5kg"},{n:"RDL",s:"3 × 10",nt:"+2.5kg"},{n:"Leg press",s:"3 × 12",nt:"+5kg"},{n:"Leg curl",s:"3 × 12",nt:""},{n:"Plank",s:"3 × 40s",nt:""},{n:"Leg raises",s:"3 × 12",nt:""}]},
+  {n:"Friday",t:"Push variation",ex:[{n:"Cable fly",s:"3 × 15",nt:""},{n:"Arnold press",s:"3 × 10",nt:"+2.5kg"},{n:"Rear delt fly",s:"3 × 15",nt:""},{n:"Skull crushers",s:"3 × 10",nt:"+2.5kg"},{n:"HIIT",s:"20 min",nt:""}]},
+  {n:"Saturday",t:"Pull + cardio",ex:[{n:"Pull-ups",s:"3 × max",nt:""},{n:"Single-arm row",s:"3 × 10",nt:"+2.5kg"},{n:"Hammer curl",s:"3 × 10",nt:""},{n:"Cardio",s:"35 min",nt:"+5 min"}]},
+  {n:"Sunday",t:"Rest",rest:true,ex:[{n:"Rest",s:"—",nt:""}]}
+]},
+4:{deload:true,note:"DELOAD: Drop all weights 40%, do 2 sets only. Let your body recover and grow.",days:[
+  {n:"Monday",t:"Push — deload",deload:true,ex:[{n:"Flat press",s:"2 × 12",nt:"60% of week 3 weight"},{n:"Overhead press",s:"2 × 12",nt:"60%"},{n:"Lateral raises",s:"2 × 15",nt:"Very light"},{n:"Cardio",s:"15 min",nt:"Easy pace"}]},
+  {n:"Tuesday",t:"Pull — deload",deload:true,ex:[{n:"Lat pulldown",s:"2 × 12",nt:"60%"},{n:"Cable row",s:"2 × 12",nt:"60%"},{n:"Curl",s:"2 × 12",nt:"Light"},{n:"Cardio",s:"15 min",nt:""}]},
+  {n:"Wednesday",t:"Rest",rest:true,ex:[{n:"Foam roll, walk, sleep well",s:"—",nt:""}]},
+  {n:"Thursday",t:"Legs — deload",deload:true,ex:[{n:"Squat",s:"2 × 12",nt:"60%"},{n:"Leg press",s:"2 × 12",nt:"60%"},{n:"Plank",s:"2 × 30s",nt:""}]},
+  {n:"Friday",t:"Light full body",ex:[{n:"Light machines or bodyweight",s:"2–3 × 15",nt:""},{n:"Easy cardio",s:"20 min",nt:""}]},
+  {n:"Saturday",t:"Rest / cardio",rest:true,ex:[{n:"30 min easy walk or swim",s:"—",nt:""}]},
+  {n:"Sunday",t:"Full rest",rest:true,ex:[{n:"Rest — prepare for Phase 2",s:"—",nt:""}]}
+]},
+5:{note:"Phase 2 starts! Add 1 set to everything. Switch to barbell press.",days:[
+  {n:"Monday",t:"Push — 4 sets",ex:[{n:"Flat barbell press",s:"4 × 10",nt:"Switch to barbell"},{n:"Incline dumbbell press",s:"4 × 10",nt:""},{n:"Overhead press",s:"4 × 10",nt:""},{n:"Lateral raises",s:"3 × 15",nt:""},{n:"Tricep dips",s:"4 × 10",nt:""},{n:"Cardio",s:"20 min",nt:""}]},
+  {n:"Tuesday",t:"Pull — 4 sets",ex:[{n:"Barbell row",s:"4 × 10",nt:""},{n:"Lat pulldown",s:"4 × 10",nt:""},{n:"Cable row",s:"4 × 10",nt:""},{n:"Face pulls",s:"3 × 15",nt:""},{n:"Barbell curl",s:"4 × 10",nt:""},{n:"Cardio",s:"20 min",nt:""}]},
+  {n:"Wednesday",t:"Rest",rest:true,ex:[{n:"Active recovery",s:"—",nt:""}]},
+  {n:"Thursday",t:"Legs + core — 4 sets",ex:[{n:"Barbell squat",s:"4 × 10",nt:""},{n:"Romanian deadlift",s:"4 × 10",nt:""},{n:"Leg press",s:"4 × 10",nt:""},{n:"Leg curl",s:"3 × 12",nt:""},{n:"Plank",s:"3 × 45s",nt:""},{n:"Weighted crunches",s:"3 × 15",nt:"Add small plate"}]},
+  {n:"Friday",t:"Push variation",ex:[{n:"Cable fly",s:"4 × 12",nt:""},{n:"Arnold press",s:"4 × 10",nt:""},{n:"Rear delt fly",s:"3 × 15",nt:""},{n:"Skull crushers",s:"4 × 10",nt:""},{n:"HIIT",s:"25 min",nt:"+5 min"}]},
+  {n:"Saturday",t:"Pull + cardio",ex:[{n:"Pull-ups",s:"4 × max",nt:""},{n:"Single-arm row",s:"4 × 10",nt:""},{n:"Hammer curl",s:"3 × 12",nt:""},{n:"Cardio",s:"35 min",nt:""}]},
+  {n:"Sunday",t:"Full rest",rest:true,ex:[{n:"Rest",s:"—",nt:""}]}
+]},
+6:{note:"Add 2.5–5kg to all compounds. RPE 7–8 — last 2 reps hard.",days:[
+  {n:"Monday",t:"Push",ex:[{n:"Flat barbell press",s:"4 × 10",nt:"+2.5kg"},{n:"Incline press",s:"4 × 10",nt:"+2.5kg"},{n:"Overhead press",s:"4 × 10",nt:"+2.5kg"},{n:"Lateral raises",s:"3 × 15",nt:""},{n:"Tricep dips",s:"4 × 10",nt:""},{n:"Cardio",s:"20 min",nt:""}]},
+  {n:"Tuesday",t:"Pull",ex:[{n:"Barbell row",s:"4 × 10",nt:"+2.5kg"},{n:"Lat pulldown",s:"4 × 10",nt:"+2.5kg"},{n:"Cable row",s:"4 × 10",nt:"+2.5kg"},{n:"Face pulls",s:"3 × 15",nt:""},{n:"Barbell curl",s:"4 × 10",nt:"+2.5kg"},{n:"Cardio",s:"20 min",nt:""}]},
+  {n:"Wednesday",t:"Rest",rest:true,ex:[{n:"Walk + stretch",s:"—",nt:""}]},
+  {n:"Thursday",t:"Legs + core",ex:[{n:"Squat",s:"4 × 10",nt:"+2.5kg"},{n:"RDL",s:"4 × 10",nt:"+2.5kg"},{n:"Leg press",s:"4 × 10",nt:"+5kg"},{n:"Leg curl",s:"3 × 12",nt:""},{n:"Plank",s:"3 × 50s",nt:""},{n:"Weighted crunches",s:"3 × 15",nt:""}]},
+  {n:"Friday",t:"Push variation",ex:[{n:"Cable fly",s:"4 × 12",nt:""},{n:"Arnold press",s:"4 × 10",nt:"+2.5kg"},{n:"Rear delt fly",s:"3 × 15",nt:""},{n:"Skull crushers",s:"4 × 10",nt:"+2.5kg"},{n:"HIIT",s:"25 min",nt:""}]},
+  {n:"Saturday",t:"Pull + cardio",ex:[{n:"Pull-ups",s:"4 × max",nt:""},{n:"Single-arm row",s:"4 × 10",nt:"+2.5kg"},{n:"Hammer curl",s:"3 × 12",nt:""},{n:"Cardio",s:"35 min",nt:""}]},
+  {n:"Sunday",t:"Rest",rest:true,ex:[{n:"Rest",s:"—",nt:""}]}
+]},
+7:{note:"Another +2.5kg. Drop to 8 reps on compounds — going heavier.",days:[
+  {n:"Monday",t:"Push",ex:[{n:"Flat barbell press",s:"4 × 8",nt:"+2.5kg, drop to 8 reps"},{n:"Incline press",s:"4 × 8",nt:"+2.5kg"},{n:"Overhead press",s:"4 × 8",nt:"+2.5kg"},{n:"Lateral raises",s:"4 × 15",nt:"Add 1 set"},{n:"Tricep pushdown",s:"4 × 10",nt:""},{n:"Cardio",s:"25 min",nt:""}]},
+  {n:"Tuesday",t:"Pull",ex:[{n:"Barbell row",s:"4 × 8",nt:"+2.5kg"},{n:"Lat pulldown",s:"4 × 8",nt:"+2.5kg"},{n:"Cable row",s:"4 × 8",nt:"+2.5kg"},{n:"Face pulls",s:"3 × 15",nt:""},{n:"Barbell curl",s:"4 × 8",nt:"+2.5kg"},{n:"Cardio",s:"25 min",nt:""}]},
+  {n:"Wednesday",t:"Rest",rest:true,ex:[{n:"Active recovery",s:"—",nt:""}]},
+  {n:"Thursday",t:"Legs + core",ex:[{n:"Squat",s:"4 × 8",nt:"+2.5kg"},{n:"RDL",s:"4 × 8",nt:"+2.5kg"},{n:"Leg press",s:"4 × 10",nt:"+5kg"},{n:"Leg curl",s:"3 × 12",nt:""},{n:"Plank",s:"3 × 55s",nt:""},{n:"Leg raises",s:"3 × 15",nt:""}]},
+  {n:"Friday",t:"Push variation",ex:[{n:"Cable fly",s:"4 × 12",nt:""},{n:"Arnold press",s:"4 × 8",nt:"+2.5kg"},{n:"Rear delt fly",s:"4 × 15",nt:""},{n:"Skull crushers",s:"4 × 8",nt:"+2.5kg"},{n:"HIIT",s:"25 min",nt:""}]},
+  {n:"Saturday",t:"Pull + cardio",ex:[{n:"Pull-ups",s:"4 × max",nt:""},{n:"Single-arm row",s:"4 × 8",nt:"+2.5kg"},{n:"Hammer curl",s:"4 × 10",nt:""},{n:"Cardio",s:"40 min",nt:""}]},
+  {n:"Sunday",t:"Rest",rest:true,ex:[{n:"Rest",s:"—",nt:""}]}
+]},
+8:{deload:true,note:"DELOAD: 60% weight, 2 sets only. Mandatory — do not skip this.",days:[
+  {n:"Monday",t:"Push — deload",deload:true,ex:[{n:"Barbell press",s:"2 × 10",nt:"60% of week 7"},{n:"Overhead press",s:"2 × 10",nt:"60%"},{n:"Lateral raises",s:"2 × 15",nt:"Very light"},{n:"Easy cardio",s:"15 min",nt:""}]},
+  {n:"Tuesday",t:"Pull — deload",deload:true,ex:[{n:"Barbell row",s:"2 × 10",nt:"60%"},{n:"Lat pulldown",s:"2 × 10",nt:"60%"},{n:"Curl",s:"2 × 12",nt:""},{n:"Easy cardio",s:"15 min",nt:""}]},
+  {n:"Wednesday",t:"Rest",rest:true,ex:[{n:"Rest, foam roll",s:"—",nt:""}]},
+  {n:"Thursday",t:"Legs — deload",deload:true,ex:[{n:"Squat",s:"2 × 10",nt:"60%"},{n:"Leg press",s:"2 × 12",nt:"60%"},{n:"Plank",s:"2 × 30s",nt:""}]},
+  {n:"Friday",t:"Light full body",ex:[{n:"Bodyweight only",s:"2 × 15",nt:""},{n:"Easy cardio",s:"20 min",nt:""}]},
+  {n:"Saturday",t:"Rest / swim",rest:true,ex:[{n:"Easy swim or walk",s:"30 min",nt:""}]},
+  {n:"Sunday",t:"Rest",rest:true,ex:[{n:"Rest — prepare for Phase 3",s:"—",nt:""}]}
+]},
+9:{note:"Phase 3 — heavy! Lower reps, longer rest 90–120s. Deadlifts start now.",days:[
+  {n:"Monday",t:"Push — heavy",ex:[{n:"Flat barbell press",s:"5 × 6",nt:"Heaviest yet"},{n:"Incline press",s:"4 × 6",nt:"Heavy"},{n:"Overhead press",s:"4 × 6",nt:"Heavy"},{n:"Lateral raises",s:"3 × 15",nt:"Light, high rep"},{n:"Weighted tricep dip",s:"4 × 8",nt:""},{n:"Cardio",s:"25 min",nt:""}]},
+  {n:"Tuesday",t:"Pull — heavy + deadlifts",ex:[{n:"Deadlift",s:"4 × 5",nt:"King of back exercises"},{n:"Barbell row",s:"4 × 6",nt:"Heavy"},{n:"Lat pulldown",s:"4 × 8",nt:""},{n:"Face pulls",s:"3 × 15",nt:""},{n:"Barbell curl",s:"4 × 8",nt:""},{n:"Cardio",s:"25 min",nt:""}]},
+  {n:"Wednesday",t:"Rest",rest:true,ex:[{n:"Walk, stretch, prioritise sleep",s:"—",nt:""}]},
+  {n:"Thursday",t:"Legs — heavy",ex:[{n:"Barbell squat",s:"5 × 6",nt:"Heaviest squat"},{n:"Romanian deadlift",s:"4 × 8",nt:""},{n:"Leg press",s:"4 × 10",nt:""},{n:"Leg curl",s:"3 × 12",nt:""},{n:"Plank",s:"3 × 60s",nt:"1 min hold"},{n:"Cable crunch",s:"3 × 15",nt:"Weighted"}]},
+  {n:"Friday",t:"Push variation",ex:[{n:"Cable fly",s:"4 × 12",nt:""},{n:"Arnold press",s:"4 × 8",nt:""},{n:"Rear delt fly",s:"4 × 15",nt:""},{n:"Skull crushers",s:"4 × 8",nt:""},{n:"HIIT",s:"30 min",nt:"+5 min"}]},
+  {n:"Saturday",t:"Pull + cardio",ex:[{n:"Weighted pull-ups",s:"4 × max",nt:"Add weight belt"},{n:"Single-arm row",s:"4 × 8",nt:""},{n:"Hammer curl",s:"4 × 10",nt:""},{n:"Cardio",s:"40 min",nt:""}]},
+  {n:"Sunday",t:"Rest",rest:true,ex:[{n:"Full rest",s:"—",nt:""}]}
+]},
+10:{note:"+2.5kg on all main lifts. RPE 8–9 — last set near failure.",days:[
+  {n:"Monday",t:"Push — heavy",ex:[{n:"Flat barbell press",s:"5 × 6",nt:"+2.5kg"},{n:"Incline press",s:"4 × 6",nt:"+2.5kg"},{n:"Overhead press",s:"4 × 6",nt:"+2.5kg"},{n:"Lateral raises",s:"3 × 15",nt:""},{n:"Weighted dip",s:"4 × 8",nt:"+2.5kg"},{n:"Cardio",s:"25 min",nt:""}]},
+  {n:"Tuesday",t:"Pull — heavy",ex:[{n:"Deadlift",s:"4 × 5",nt:"+5kg"},{n:"Barbell row",s:"4 × 6",nt:"+2.5kg"},{n:"Lat pulldown",s:"4 × 8",nt:"+2.5kg"},{n:"Face pulls",s:"3 × 15",nt:""},{n:"Barbell curl",s:"4 × 8",nt:"+2.5kg"},{n:"Cardio",s:"25 min",nt:""}]},
+  {n:"Wednesday",t:"Rest",rest:true,ex:[{n:"Active recovery",s:"—",nt:""}]},
+  {n:"Thursday",t:"Legs — heavy",ex:[{n:"Squat",s:"5 × 6",nt:"+2.5kg"},{n:"RDL",s:"4 × 8",nt:"+2.5kg"},{n:"Leg press",s:"4 × 10",nt:"+5kg"},{n:"Leg curl",s:"3 × 12",nt:""},{n:"Plank",s:"3 × 60s",nt:""},{n:"Cable crunch",s:"3 × 15",nt:""}]},
+  {n:"Friday",t:"Push variation",ex:[{n:"Cable fly",s:"4 × 10",nt:""},{n:"Arnold press",s:"4 × 8",nt:"+2.5kg"},{n:"Rear delt fly",s:"4 × 15",nt:""},{n:"Skull crushers",s:"4 × 8",nt:"+2.5kg"},{n:"HIIT",s:"30 min",nt:""}]},
+  {n:"Saturday",t:"Pull + cardio",ex:[{n:"Weighted pull-ups",s:"4 × max",nt:""},{n:"Row",s:"4 × 8",nt:"+2.5kg"},{n:"Hammer curl",s:"4 × 10",nt:""},{n:"Cardio",s:"40 min",nt:""}]},
+  {n:"Sunday",t:"Rest",rest:true,ex:[{n:"Full rest",s:"—",nt:""}]}
+]},
+11:{note:"Final heavy week — push personal bests on squat, press and deadlift!",days:[
+  {n:"Monday",t:"Push — PR attempt",ex:[{n:"Flat barbell press",s:"5 × 5",nt:"New personal best!"},{n:"Incline press",s:"4 × 6",nt:"+2.5kg"},{n:"Overhead press",s:"4 × 5",nt:"Heavy"},{n:"Lateral raises",s:"3 × 15",nt:""},{n:"Weighted dip",s:"4 × 6",nt:""},{n:"Cardio",s:"25 min",nt:""}]},
+  {n:"Tuesday",t:"Pull — PR attempt",ex:[{n:"Deadlift",s:"4 × 4",nt:"New PR attempt!"},{n:"Barbell row",s:"4 × 6",nt:"+2.5kg"},{n:"Lat pulldown",s:"4 × 8",nt:""},{n:"Face pulls",s:"3 × 15",nt:""},{n:"Barbell curl",s:"4 × 8",nt:""},{n:"Cardio",s:"25 min",nt:""}]},
+  {n:"Wednesday",t:"Rest",rest:true,ex:[{n:"Rest — conserve energy for PRs",s:"—",nt:""}]},
+  {n:"Thursday",t:"Legs — PR attempt",ex:[{n:"Squat",s:"5 × 5",nt:"New PR attempt!"},{n:"RDL",s:"4 × 8",nt:""},{n:"Leg press",s:"4 × 10",nt:""},{n:"Leg curl",s:"3 × 12",nt:""},{n:"Plank",s:"3 × 60s",nt:""},{n:"Cable crunch",s:"3 × 15",nt:""}]},
+  {n:"Friday",t:"Push variation",ex:[{n:"Cable fly",s:"4 × 10",nt:""},{n:"Arnold press",s:"4 × 8",nt:""},{n:"Rear delt fly",s:"4 × 15",nt:""},{n:"Skull crushers",s:"4 × 8",nt:""},{n:"HIIT",s:"30 min",nt:""}]},
+  {n:"Saturday",t:"Pull + cardio",ex:[{n:"Weighted pull-ups",s:"4 × max",nt:""},{n:"Row",s:"4 × 8",nt:""},{n:"Hammer curl",s:"4 × 10",nt:""},{n:"Cardio",s:"40 min",nt:""}]},
+  {n:"Sunday",t:"Rest",rest:true,ex:[{n:"Full rest",s:"—",nt:""}]}
+]},
+12:{deload:true,note:"FINAL DELOAD — Celebrate! Take photos, measure waist. Plan your next phase.",days:[
+  {n:"Monday",t:"Light push",deload:true,ex:[{n:"Barbell press",s:"2 × 10",nt:"60% — feel the movement"},{n:"Overhead press",s:"2 × 10",nt:"60%"},{n:"Lateral raises",s:"2 × 15",nt:""},{n:"Easy cardio",s:"15 min",nt:""}]},
+  {n:"Tuesday",t:"Light pull",deload:true,ex:[{n:"Row",s:"2 × 10",nt:"60%"},{n:"Lat pulldown",s:"2 × 10",nt:"60%"},{n:"Curl",s:"2 × 12",nt:""},{n:"Easy cardio",s:"15 min",nt:""}]},
+  {n:"Wednesday",t:"Rest",rest:true,ex:[{n:"Rest — you earned it",s:"—",nt:""}]},
+  {n:"Thursday",t:"Light legs",deload:true,ex:[{n:"Squat",s:"2 × 10",nt:"60%"},{n:"Leg press",s:"2 × 12",nt:""},{n:"Plank",s:"2 × 45s",nt:""}]},
+  {n:"Friday",t:"Progress check day",ex:[{n:"Take progress photos",s:"—",nt:"Same angle as week 1"},{n:"Measure waist",s:"—",nt:"Compare to start"},{n:"Easy full body",s:"2 × 15",nt:""}]},
+  {n:"Saturday",t:"Rest / celebrate",rest:true,ex:[{n:"Fun activity — swim, sport",s:"—",nt:"Active celebration"}]},
+  {n:"Sunday",t:"Rest — plan next 12 weeks",rest:true,ex:[{n:"Full rest",s:"—",nt:""}]}
+]}
+};
+
+let currentWeek = 1;
+let currentPhase = 0;
+
+function getPhaseIdx(w){return w<=4?0:w<=8?1:2;}
+
+function renderPhaseOverview(){
+  const p = phases[currentPhase];
+  document.getElementById('phaseOverview').innerHTML = p.stats.map(s=>
+    `<div class="po-card"><div class="po-val">${s.v}</div><div class="po-lbl">${s.l}</div></div>`
+  ).join('');
+}
+
+function renderWeek(){
+  const w = W[currentWeek];
+  const pIdx = getPhaseIdx(currentWeek);
+  const pct = Math.round((currentWeek/12)*100);
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progText').textContent = 'Week '+currentWeek+' of 12';
+  document.getElementById('progPct').textContent = pct+'%';
+  document.getElementById('wnWeek').textContent = 'Week '+currentWeek;
+  document.getElementById('wnPhase').textContent = phases[pIdx].label;
+  document.getElementById('btnPrev').disabled = currentWeek===1;
+  document.getElementById('btnNext').disabled = currentWeek===12;
+
+  let html = '';
+  if(w.deload){
+    html+=`<div class="deload-banner"><strong>Deload Week</strong>${w.note}</div>`;
+  } else if(w.note){
+    html+=`<div class="week-note">${w.note}</div>`;
+  }
+
+  w.days.forEach((day,i)=>{
+    const dotClass = day.deload?'deload':day.rest?'rest':'';
+    const tag = day.deload?'<span class="tag tag-deload">Deload</span>':day.rest?'<span class="tag" style="background:#ffffff11;color:var(--muted)">Rest</span>':'<span class="tag tag-green">Training</span>';
+    html+=`<div class="day-card" id="dc${i}">
+      <div class="day-header" onclick="toggleDay(${i})">
+        <div class="day-dot ${dotClass}"></div>
+        <div style="flex:1">
+          <div class="day-name-text">${day.n} ${tag}</div>
+          <div class="day-type-text">${day.t}</div>
+        </div>
+        <div class="day-chevron">&#8964;</div>
+      </div>
+      <div class="day-body">
+        ${day.ex.map(e=>`<div class="ex-row">
+          <div><div class="ex-name">${e.n}</div>${e.nt?`<div class="ex-note-small">${e.nt}</div>`:''}</div>
+          <div class="ex-sets">${e.s}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('weekContent').innerHTML = html;
+}
+
+function toggleDay(i){
+  const card = document.getElementById('dc'+i);
+  card.classList.toggle('open');
+}
+
+function setPhase(p,el){
+  currentPhase=p-1;
+  currentWeek=[1,5,9][currentPhase];
+  document.querySelectorAll('.phase-pill').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  renderPhaseOverview();
+  renderWeek();
+}
+
+function prevWeek(){
+  if(currentWeek>1){
+    currentWeek--;
+    currentPhase=getPhaseIdx(currentWeek);
+    document.querySelectorAll('.phase-pill').forEach((x,i)=>x.classList.toggle('active',i===currentPhase));
+    renderPhaseOverview();renderWeek();
+  }
+}
+
+function nextWeek(){
+  if(currentWeek<12){
+    currentWeek++;
+    currentPhase=getPhaseIdx(currentWeek);
+    document.querySelectorAll('.phase-pill').forEach((x,i)=>x.classList.toggle('active',i===currentPhase));
+    renderPhaseOverview();renderWeek();
+  }
+}
+
+// ===== SECTION SWITCHING =====
+function showSection(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  el.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ===== WATER TRACKER =====
+let waterCount = parseInt(localStorage.getItem('water_'+new Date().toDateString())||'0');
+function renderWater(){
+  const cups = document.getElementById('waterCups');
+  cups.innerHTML='';
+  for(let i=0;i<8;i++){
+    const d=document.createElement('div');
+    d.className='water-cup'+(i<waterCount?' filled':'');
+    d.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L8 8H4l4 14h8L20 8h-4z"/></svg>';
+    d.style.color=i<waterCount?'#000':'var(--muted)';
+    d.onclick=()=>{waterCount=i<waterCount?i:i+1;localStorage.setItem('water_'+new Date().toDateString(),waterCount);renderWater();};
+    cups.appendChild(d);
+  }
+  document.getElementById('waterLabel').textContent=waterCount+' / 8 glasses = '+waterCount*0.25+'L of 2L minimum';
+}
+
+// ===== MILESTONES =====
+function toggleMilestone(n){
+  const el=document.getElementById('mc'+n);
+  const key='milestone_'+n;
+  const done=localStorage.getItem(key)==='1';
+  if(done){localStorage.removeItem(key);el.classList.remove('done');}
+  else{localStorage.setItem(key,'1');el.classList.add('done');}
+}
+function loadMilestones(){
+  for(let i=1;i<=12;i++){
+    if(localStorage.getItem('milestone_'+i)==='1') document.getElementById('mc'+i).classList.add('done');
+  }
+}
+
+// INIT
+renderPhaseOverview();
+renderWeek();
+renderWater();
+loadMilestones();
+</script>
+</body>
+</html>
